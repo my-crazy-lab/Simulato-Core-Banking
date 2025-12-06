@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO discrepancies (\n                    id, batch_id, discrepancy_type, severity, amount_difference,\n                    affected_accounts, description, status, resolved_at, resolved_by,\n                    resolution_notes, created_at\n                )\n                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Numeric",
+        "UuidArray",
+        "Text",
+        "Varchar",
+        "Timestamptz",
+        "Varchar",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "837d37afbf5880ca59abc60a51b465f984edea310eebacdeacf8190b9d9bd957"
+}

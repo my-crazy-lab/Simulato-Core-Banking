@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT \n                account_type,\n                SUM(current_balance) as total_balance\n            FROM accounts\n            WHERE status = 'Active'\n            GROUP BY account_type\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "total_balance",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "5b29b3fc8be0bc5a0c0bc112c0dfddd8ceda994556ac0ab9bed9fe34b5e011e8"
+}

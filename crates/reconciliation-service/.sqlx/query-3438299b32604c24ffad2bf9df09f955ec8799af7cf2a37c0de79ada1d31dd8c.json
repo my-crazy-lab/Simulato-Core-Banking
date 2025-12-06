@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE discrepancies\n            SET status = 'Resolved',\n                resolved_at = $1,\n                resolved_by = $2,\n                resolution_notes = $3\n            WHERE id = $4\n            RETURNING \n                id, batch_id, discrepancy_type, severity, amount_difference,\n                affected_accounts, description, status, resolved_at, resolved_by,\n                resolution_notes, created_at\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "batch_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "discrepancy_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "severity",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount_difference",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "affected_accounts",
+        "type_info": "UuidArray"
+      },
+      {
+        "ordinal": 6,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "resolved_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "resolved_by",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "resolution_notes",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Varchar",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "3438299b32604c24ffad2bf9df09f955ec8799af7cf2a37c0de79ada1d31dd8c"
+}

@@ -1,0 +1,56 @@
+# Test environment configuration
+# Optimized for automated testing with fast timeouts
+
+[server]
+rest_port = 8081
+grpc_port = 50052
+shutdown_timeout_secs = 5
+
+[database]
+host = "localhost"
+port = 5432
+username = "ledger_test"
+password = "test_password"
+database = "ledger_test"
+max_connections = 5
+min_connections = 1
+connection_timeout_secs = 5
+idle_timeout_secs = 60
+max_lifetime_secs = 300
+
+[redis]
+host = "localhost"
+port = 6379
+database = 1
+max_connections = 5
+connection_timeout_secs = 2
+lock_ttl_secs = 5
+idempotency_ttl_secs = 300
+
+[kafka]
+brokers = ["localhost:9092"]
+topic_transactions = "ledger.test.transactions"
+topic_audit = "ledger.test.audit"
+producer_timeout_ms = 1000
+producer_retries = 1
+compression_type = "none"
+
+[observability]
+log_level = "warn"
+log_format = "json"
+tracing_enabled = false
+metrics_enabled = false
+metrics_port = 9091
+
+[security]
+jwt_secret = "test-secret-key"
+jwt_expiration_secs = 300
+encryption_key = "test-encryption-key-32-bytes!"
+tls_enabled = false
+
+[limits]
+max_transaction_entries = 50
+max_batch_size = 20
+request_timeout_secs = 10
+lock_timeout_secs = 5
+transaction_timeout_secs = 15

@@ -1,0 +1,57 @@
+# Multi-stage build for gRPC API service
+FROM rust:1.75-slim as builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    protobuf-compiler \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy workspace files
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY config ./config
+
+# Build the application in release mode
+RUN cargo build --release -p grpc-api
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app user
+RUN useradd -m -u 1000 ledger
+
+# Create app directory
+WORKDIR /app
+
+# Copy binary from builder
+COPY --from=builder /app/target/release/grpc-api /usr/local/bin/grpc-api
+
+# Copy configuration files
+COPY --from=builder /app/config /app/config
+
+# Change ownership
+RUN chown -R ledger:ledger /app
+
+# Switch to app user
+USER ledger
+
+# Expose ports
+EXPOSE 50051 9092
+
+# Health check (gRPC health check would require grpc_health_probe)
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD pgrep -f grpc-api || exit 1
+
+# Run the application
+CMD ["grpc-api"]

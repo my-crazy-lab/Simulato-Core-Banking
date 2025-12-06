@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package ledger.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Audit service for immutable audit trail
+service AuditService {
+  // Create an audit entry (internal use)
+  rpc CreateAuditEntry(CreateAuditEntryRequest) returns (CreateAuditEntryResponse);
+  
+  // Get audit entries with pagination
+  rpc GetAuditEntries(GetAuditEntriesRequest) returns (GetAuditEntriesResponse);
+  
+  // Verify audit chain integrity
+  rpc VerifyAuditIntegrity(VerifyAuditIntegrityRequest) returns (VerifyAuditIntegrityResponse);
+  
+  // Get Merkle proof for an audit entry
+  rpc GetMerkleProof(GetMerkleProofRequest) returns (GetMerkleProofResponse);
+  
+  // Verify a Merkle proof
+  rpc VerifyMerkleProof(VerifyMerkleProofRequest) returns (VerifyMerkleProofResponse);
+}
+
+// Audit entry message
+message AuditEntry {
+  string id = 1;
+  uint64 sequence = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  AuditActionType action_type = 4;
+  AuditActor actor = 5;
+  AuditResource resource = 6;
+  optional AuditChanges changes = 7;
+  string previous_hash = 8;
+  string entry_hash = 9;
+}
+
+// Audit action type enum
+enum AuditActionType {
+  AUDIT_ACTION_TYPE_UNSPECIFIED = 0;
+  AUDIT_ACTION_TYPE_TRANSACTION_CREATED = 1;
+  AUDIT_ACTION_TYPE_TRANSACTION_REVERSED = 2;
+  AUDIT_ACTION_TYPE_ACCOUNT_CREATED = 3;
+  AUDIT_ACTION_TYPE_ACCOUNT_UPDATED = 4;
+  AUDIT_ACTION_TYPE_BALANCE_UPDATED = 5;
+  AUDIT_ACTION_TYPE_LOCK_ACQUIRED = 6;
+  AUDIT_ACTION_TYPE_LOCK_RELEASED = 7;
+}
+
+// Audit actor
+message AuditActor {
+  ActorType actor_type = 1;
+  string actor_id = 2;
+  optional string ip_address = 3;
+}
+
+// Actor type enum
+enum ActorType {
+  ACTOR_TYPE_UNSPECIFIED = 0;
+  ACTOR_TYPE_USER = 1;
+  ACTOR_TYPE_SERVICE = 2;
+  ACTOR_TYPE_SYSTEM = 3;
+}
+
+// Audit resource
+message AuditResource {
+  string resource_type = 1;
+  string resource_id = 2;
+}
+
+// Audit changes
+message AuditChanges {
+  optional string before = 1; // JSON string
+  optional string after = 2; // JSON string
+}
+
+// Request to create an audit entry
+message CreateAuditEntryRequest {
+  AuditActionType action_type = 1;
+  AuditActor actor = 2;
+  AuditResource resource = 3;
+  optional AuditChanges changes = 4;
+  string correlation_id = 5;
+}
+
+// Response from creating an audit entry
+message CreateAuditEntryResponse {
+  AuditEntry entry = 1;
+}
+
+// Request to get audit entries
+message GetAuditEntriesRequest {
+  optional string resource_type = 1;
+  optional string resource_id = 2;
+  optional string actor_id = 3;
+  optional google.protobuf.Timestamp start_time = 4;
+  optional google.protobuf.Timestamp end_time = 5;
+  optional int32 page = 6;
+  optional int32 page_size = 7;
+}
+
+// Response from getting audit entries
+message GetAuditEntriesResponse {
+  repeated AuditEntry entries = 1;
+  int32 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+// Request to verify audit integrity
+message VerifyAuditIntegrityRequest {
+  optional uint64 start_sequence = 1;
+  optional uint64 end_sequence = 2;
+}
+
+// Response from verifying audit integrity
+message VerifyAuditIntegrityResponse {
+  bool is_valid = 1;
+  optional uint64 corrupted_sequence = 2; // If invalid, the sequence where corruption was detected
+  string message = 3;
+}
+
+// Merkle proof message
+message MerkleProof {
+  string leaf_hash = 1;
+  repeated ProofElement proof = 2;
+  string root = 3;
+}
+
+// Proof element
+message ProofElement {
+  string hash = 1;
+  Position position = 2;
+}
+
+// Position enum
+enum Position {
+  POSITION_UNSPECIFIED = 0;
+  POSITION_LEFT = 1;
+  POSITION_RIGHT = 2;
+}
+
+// Request to get Merkle proof
+message GetMerkleProofRequest {
+  string entry_id = 1;
+}
+
+// Response from getting Merkle proof
+message GetMerkleProofResponse {
+  MerkleProof proof = 1;
+}
+
+// Request to verify Merkle proof
+message VerifyMerkleProofRequest {
+  MerkleProof proof = 1;
+}
+
+// Response from verifying Merkle proof
+message VerifyMerkleProofResponse {
+  bool is_valid = 1;
+  string message = 2;
+}

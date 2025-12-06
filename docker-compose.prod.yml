@@ -1,0 +1,106 @@
+version: '3.8'
+
+# Production docker-compose configuration
+# Use with: docker-compose -f docker-compose.prod.yml up -d
+
+services:
+  # REST API Service
+  rest-api:
+    image: ledger-rest-api:${VERSION:-latest}
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    environment:
+      APP_ENV: production
+      APP_DATABASE__HOST: ${DB_HOST}
+      APP_DATABASE__PORT: ${DB_PORT:-5432}
+      APP_DATABASE__USERNAME: ${DB_USERNAME}
+      APP_DATABASE__PASSWORD: ${DB_PASSWORD}
+      APP_DATABASE__DATABASE: ${DB_NAME}
+      APP_REDIS__HOST: ${REDIS_HOST}
+      APP_REDIS__PORT: ${REDIS_PORT:-6379}
+      APP_REDIS__PASSWORD: ${REDIS_PASSWORD}
+      APP_KAFKA__BROKERS: ${KAFKA_BROKERS}
+      APP_SECURITY__JWT_SECRET: ${JWT_SECRET}
+      APP_SECURITY__ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      APP_OBSERVABILITY__JAEGER_ENDPOINT: ${JAEGER_ENDPOINT}
+      RUST_LOG: info
+    ports:
+      - "8080:8080"
+      - "9091:9091"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ledger-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # gRPC API Service
+  grpc-api:
+    image: ledger-grpc-api:${VERSION:-latest}
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    environment:
+      APP_ENV: production
+      APP_DATABASE__HOST: ${DB_HOST}
+      APP_DATABASE__PORT: ${DB_PORT:-5432}
+      APP_DATABASE__USERNAME: ${DB_USERNAME}
+      APP_DATABASE__PASSWORD: ${DB_PASSWORD}
+      APP_DATABASE__DATABASE: ${DB_NAME}
+      APP_REDIS__HOST: ${REDIS_HOST}
+      APP_REDIS__PORT: ${REDIS_PORT:-6379}
+      APP_REDIS__PASSWORD: ${REDIS_PASSWORD}
+      APP_KAFKA__BROKERS: ${KAFKA_BROKERS}
+      APP_SECURITY__JWT_SECRET: ${JWT_SECRET}
+      APP_SECURITY__ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      APP_OBSERVABILITY__JAEGER_ENDPOINT: ${JAEGER_ENDPOINT}
+      RUST_LOG: info
+    ports:
+      - "50051:50051"
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "grpc-api"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ledger-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ledger-network:
+    driver: overlay
+    attachable: true

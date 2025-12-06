@@ -1,0 +1,170 @@
+syntax = "proto3";
+
+package ledger.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Account service for account lifecycle management
+service AccountService {
+  // Create a new account
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  
+  // Get account by ID
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  
+  // Update account metadata
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+  
+  // Deactivate an account
+  rpc DeactivateAccount(DeactivateAccountRequest) returns (DeactivateAccountResponse);
+  
+  // Get account statement
+  rpc GetAccountStatement(GetAccountStatementRequest) returns (GetAccountStatementResponse);
+  
+  // Get account hierarchy
+  rpc GetAccountHierarchy(GetAccountHierarchyRequest) returns (GetAccountHierarchyResponse);
+}
+
+// Account message
+message Account {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  AccountType account_type = 4;
+  string currency = 5; // ISO 4217 3-letter code
+  optional string parent_id = 6;
+  AccountStatus status = 7;
+  AccountBalance balance = 8;
+  AccountLimits limits = 9;
+  int64 version = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+// Account type enum
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_ASSET = 1;
+  ACCOUNT_TYPE_LIABILITY = 2;
+  ACCOUNT_TYPE_EQUITY = 3;
+  ACCOUNT_TYPE_REVENUE = 4;
+  ACCOUNT_TYPE_EXPENSE = 5;
+}
+
+// Account status enum
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_SUSPENDED = 2;
+  ACCOUNT_STATUS_CLOSED = 3;
+}
+
+// Account balance components
+message AccountBalance {
+  string current = 1; // Decimal as string
+  string available = 2; // Decimal as string
+  string pending = 3; // Decimal as string
+  string hold = 4; // Decimal as string
+}
+
+// Account limits
+message AccountLimits {
+  optional string per_transaction = 1; // Decimal as string
+  optional string daily = 2; // Decimal as string
+  optional string weekly = 3; // Decimal as string
+  optional string monthly = 4; // Decimal as string
+  bool allow_overdraft = 5;
+  optional string overdraft_limit = 6; // Decimal as string
+}
+
+// Request to create an account
+message CreateAccountRequest {
+  string code = 1;
+  string name = 2;
+  AccountType account_type = 3;
+  string currency = 4;
+  optional string parent_id = 5;
+  AccountLimits limits = 6;
+}
+
+// Response from creating an account
+message CreateAccountResponse {
+  Account account = 1;
+}
+
+// Request to get an account
+message GetAccountRequest {
+  string id = 1;
+}
+
+// Response from getting an account
+message GetAccountResponse {
+  Account account = 1;
+}
+
+// Request to update an account
+message UpdateAccountRequest {
+  string id = 1;
+  optional string name = 2;
+  optional AccountLimits limits = 3;
+  int64 expected_version = 4; // For optimistic locking
+}
+
+// Response from updating an account
+message UpdateAccountResponse {
+  Account account = 1;
+}
+
+// Request to deactivate an account
+message DeactivateAccountRequest {
+  string id = 1;
+}
+
+// Response from deactivating an account
+message DeactivateAccountResponse {
+  Account account = 1;
+}
+
+// Request to get account statement
+message GetAccountStatementRequest {
+  string account_id = 1;
+  optional google.protobuf.Timestamp start_date = 2;
+  optional google.protobuf.Timestamp end_date = 3;
+  optional int32 page = 4;
+  optional int32 page_size = 5;
+}
+
+// Response from getting account statement
+message GetAccountStatementResponse {
+  repeated StatementEntry entries = 1;
+  int32 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+// Statement entry
+message StatementEntry {
+  string transaction_id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  string description = 3;
+  string debit = 4; // Decimal as string, empty if credit
+  string credit = 5; // Decimal as string, empty if debit
+  string running_balance = 6; // Decimal as string
+}
+
+// Request to get account hierarchy
+message GetAccountHierarchyRequest {
+  optional string root_account_id = 1; // If not provided, returns entire hierarchy
+}
+
+// Response from getting account hierarchy
+message GetAccountHierarchyResponse {
+  repeated AccountNode nodes = 1;
+}
+
+// Account node in hierarchy
+message AccountNode {
+  Account account = 1;
+  repeated AccountNode children = 2;
+  string aggregated_balance = 3; // Decimal as string
+}

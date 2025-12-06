@@ -1,0 +1,87 @@
+[workspace]
+members = [
+    "crates/domain",
+    "crates/database",
+    "crates/ledger-service",
+    "crates/account-service",
+    "crates/audit-service",
+    "crates/reconciliation-service",
+    "crates/lock-service",
+    "crates/grpc-api",
+    "crates/rest-api",
+    "crates/event-publisher",
+    "crates/config",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Core Banking Team"]
+license = "MIT"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full"] }
+tokio-test = "0.4"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Database
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono", "rust_decimal", "ipnetwork"] }
+
+# gRPC
+tonic = "0.11"
+prost = "0.12"
+prost-types = "0.12"
+tonic-build = "0.11"
+
+# HTTP
+axum = { version = "0.7", features = ["macros"] }
+tower = { version = "0.4", features = ["full"] }
+tower-http = { version = "0.5", features = ["trace", "cors"] }
+
+# Data types
+uuid = { version = "1.6", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rust_decimal = { version = "1.33", features = ["serde-with-str"] }
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+opentelemetry = "0.21"
+opentelemetry_sdk = { version = "0.21", features = ["rt-tokio"] }
+opentelemetry-jaeger = { version = "0.20", features = ["rt-tokio"] }
+tracing-opentelemetry = "0.22"
+
+# Redis
+redis = { version = "0.24", features = ["tokio-comp", "connection-manager"] }
+bb8 = "0.8"
+bb8-redis = "0.14"
+
+# Metrics
+metrics = "0.21"
+metrics-exporter-prometheus = "0.13"
+
+# Kafka
+rdkafka = { version = "0.36", features = ["tokio"] }
+
+# Configuration
+config = "0.14"
+
+# Cryptography
+sha2 = "0.10"
+
+# Testing
+proptest = "1.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

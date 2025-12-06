@@ -1,0 +1,67 @@
+# Production environment configuration
+# Security-focused with strict limits and monitoring
+
+[server]
+rest_port = 8080
+grpc_port = 50051
+shutdown_timeout_secs = 60
+
+[database]
+# Override with environment variables in production:
+# APP_DATABASE__HOST, APP_DATABASE__PASSWORD, etc.
+host = "postgres-primary.internal"
+port = 5432
+username = "ledger_prod"
+password = "CHANGE_ME"
+database = "core_banking_ledger"
+max_connections = 50
+min_connections = 10
+connection_timeout_secs = 10
+idle_timeout_secs = 300
+max_lifetime_secs = 900
+
+[redis]
+host = "redis-cluster.internal"
+port = 6379
+password = "CHANGE_ME"
+database = 0
+max_connections = 20
+connection_timeout_secs = 3
+lock_ttl_secs = 30
+idempotency_ttl_secs = 86400
+
+[kafka]
+brokers = [
+    "kafka-1.internal:9092",
+    "kafka-2.internal:9092",
+    "kafka-3.internal:9092"
+]
+topic_transactions = "ledger.transactions"
+topic_audit = "ledger.audit"
+producer_timeout_ms = 3000
+producer_retries = 5
+compression_type = "snappy"
+
+[observability]
+log_level = "info"
+log_format = "json"
+tracing_enabled = true
+jaeger_endpoint = "http://jaeger-collector.internal:14268/api/traces"
+metrics_enabled = true
+metrics_port = 9090
+
+[security]
+# MUST be overridden with environment variables in production
+jwt_secret = "CHANGE_ME"
+jwt_expiration_secs = 1800
+encryption_key = "CHANGE_ME"
+tls_enabled = true
+tls_cert_path = "/etc/ssl/certs/ledger.crt"
+tls_key_path = "/etc/ssl/private/ledger.key"
+
+[limits]
+max_transaction_entries = 1000
+max_batch_size = 100
+request_timeout_secs = 30
+lock_timeout_secs = 10
+transaction_timeout_secs = 60

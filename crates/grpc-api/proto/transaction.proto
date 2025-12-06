@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package ledger.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Transaction service for double-entry ledger operations
+service LedgerService {
+  // Create a new transaction with double-entry validation
+  rpc CreateTransaction(CreateTransactionRequest) returns (CreateTransactionResponse);
+  
+  // Get transaction by ID
+  rpc GetTransaction(GetTransactionRequest) returns (GetTransactionResponse);
+  
+  // Reverse a transaction
+  rpc ReverseTransaction(ReverseTransactionRequest) returns (ReverseTransactionResponse);
+  
+  // Get transaction by idempotency key
+  rpc GetTransactionByIdempotencyKey(GetTransactionByIdempotencyKeyRequest) returns (GetTransactionResponse);
+}
+
+// Transaction message representing a double-entry transaction
+message Transaction {
+  string id = 1;
+  string idempotency_key = 2;
+  string correlation_id = 3;
+  optional string causation_id = 4;
+  repeated JournalEntry entries = 5;
+  TransactionMetadata metadata = 6;
+  TransactionStatus status = 7;
+  google.protobuf.Timestamp created_at = 8;
+  optional google.protobuf.Timestamp committed_at = 9;
+}
+
+// Journal entry representing a debit or credit
+message JournalEntry {
+  string id = 1;
+  string account_id = 2;
+  EntryType entry_type = 3;
+  string amount = 4; // Decimal as string to preserve precision
+  string currency = 5; // ISO 4217 3-letter code
+  optional string description = 6;
+  uint32 sequence = 7;
+}
+
+// Entry type enum
+enum EntryType {
+  ENTRY_TYPE_UNSPECIFIED = 0;
+  ENTRY_TYPE_DEBIT = 1;
+  ENTRY_TYPE_CREDIT = 2;
+}
+
+// Transaction status enum
+enum TransactionStatus {
+  TRANSACTION_STATUS_UNSPECIFIED = 0;
+  TRANSACTION_STATUS_PENDING = 1;
+  TRANSACTION_STATUS_COMMITTED = 2;
+  TRANSACTION_STATUS_FAILED = 3;
+  TRANSACTION_STATUS_REVERSED = 4;
+}
+
+// Transaction metadata
+message TransactionMetadata {
+  optional string reference = 1;
+  repeated string tags = 2;
+  string source_system = 3;
+  string actor_id = 4;
+}
+
+// Request to create a transaction
+message CreateTransactionRequest {
+  string idempotency_key = 1;
+  string correlation_id = 2;
+  optional string causation_id = 3;
+  repeated JournalEntry entries = 4;
+  TransactionMetadata metadata = 5;
+}
+
+// Response from creating a transaction
+message CreateTransactionResponse {
+  Transaction transaction = 1;
+}
+
+// Request to get a transaction by ID
+message GetTransactionRequest {
+  string id = 1;
+}
+
+// Response from getting a transaction
+message GetTransactionResponse {
+  Transaction transaction = 1;
+}
+
+// Request to reverse a transaction
+message ReverseTransactionRequest {
+  string transaction_id = 1;
+  string idempotency_key = 2;
+  string reason = 3;
+  optional string partial_amount = 4; // Optional for partial reversal
+}
+
+// Response from reversing a transaction
+message ReverseTransactionResponse {
+  Transaction reversal_transaction = 1;
+}
+
+// Request to get transaction by idempotency key
+message GetTransactionByIdempotencyKeyRequest {
+  string idempotency_key = 1;
+}

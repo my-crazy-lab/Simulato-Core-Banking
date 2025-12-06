@@ -1,0 +1,8 @@
+# Ignore local configuration overrides
+local.toml
+
+# Ignore any files with secrets
+*secret*
+*password*
+*.key
+*.pem

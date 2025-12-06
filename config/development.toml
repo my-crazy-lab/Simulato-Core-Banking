@@ -1,0 +1,43 @@
+# Development environment configuration
+# Optimized for local development with verbose logging
+
+[server]
+rest_port = 8080
+grpc_port = 50051
+
+[database]
+host = "localhost"
+port = 5432
+username = "ledger_dev"
+password = "dev_password"
+database = "ledger_dev"
+max_connections = 10
+min_connections = 2
+
+[redis]
+host = "localhost"
+port = 6379
+database = 0
+
+[kafka]
+brokers = ["localhost:9092"]
+
+[observability]
+log_level = "debug"
+log_format = "pretty"
+tracing_enabled = true
+jaeger_endpoint = "http://localhost:14268/api/traces"
+metrics_enabled = true
+metrics_port = 9090
+
+[security]
+jwt_secret = "dev-secret-key-not-for-production"
+encryption_key = "dev-encryption-key-32-bytes!!"
+tls_enabled = false
+
+[limits]
+max_transaction_entries = 100
+max_batch_size = 50
+request_timeout_secs = 60
+lock_timeout_secs = 30
+transaction_timeout_secs = 120

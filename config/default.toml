@@ -1,0 +1,63 @@
+# Default configuration for Core Banking Ledger System
+# This file contains sensible defaults for all environments
+# Override values using environment-specific files or environment variables
+
+[server]
+rest_host = "0.0.0.0"
+rest_port = 8080
+grpc_host = "0.0.0.0"
+grpc_port = 50051
+shutdown_timeout_secs = 30
+
+[database]
+host = "localhost"
+port = 5432
+username = "ledger"
+password = "ledger_password"
+database = "core_banking_ledger"
+max_connections = 20
+min_connections = 5
+connection_timeout_secs = 30
+idle_timeout_secs = 600
+max_lifetime_secs = 1800
+
+[redis]
+host = "localhost"
+port = 6379
+password = ""
+database = 0
+max_connections = 10
+connection_timeout_secs = 5
+lock_ttl_secs = 30
+idempotency_ttl_secs = 86400
+
+[kafka]
+brokers = ["localhost:9092"]
+topic_transactions = "ledger.transactions"
+topic_audit = "ledger.audit"
+producer_timeout_ms = 5000
+producer_retries = 3
+compression_type = "snappy"
+
+[observability]
+log_level = "info"
+log_format = "json"
+tracing_enabled = true
+jaeger_endpoint = "http://localhost:14268/api/traces"
+metrics_enabled = true
+metrics_port = 9090
+
+[security]
+jwt_secret = "change-this-in-production"
+jwt_expiration_secs = 3600
+encryption_key = "change-this-32-byte-key-in-prod"
+tls_enabled = false
+tls_cert_path = ""
+tls_key_path = ""
+
+[limits]
+max_transaction_entries = 1000
+max_batch_size = 100
+request_timeout_secs = 30
+lock_timeout_secs = 10
+transaction_timeout_secs = 60

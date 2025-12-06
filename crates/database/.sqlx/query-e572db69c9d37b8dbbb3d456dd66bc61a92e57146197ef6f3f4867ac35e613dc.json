@@ -1,0 +1,155 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO accounts (\n                id, code, name, account_type, currency, parent_id, status,\n                current_balance, available_balance, pending_balance, hold_balance,\n                per_transaction_limit, daily_limit, weekly_limit, monthly_limit,\n                allow_overdraft, overdraft_limit, version, created_at, updated_at\n            )\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)\n            RETURNING id, code, name, account_type, currency, parent_id, status,\n                      current_balance, available_balance, pending_balance, hold_balance,\n                      per_transaction_limit, daily_limit, weekly_limit, monthly_limit,\n                      allow_overdraft, overdraft_limit, version, created_at, updated_at\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "account_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "currency",
+        "type_info": "Bpchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "parent_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "current_balance",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "available_balance",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "pending_balance",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "hold_balance",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "per_transaction_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "daily_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "weekly_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 14,
+        "name": "monthly_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 15,
+        "name": "allow_overdraft",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 16,
+        "name": "overdraft_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 17,
+        "name": "version",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 18,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 19,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Bpchar",
+        "Uuid",
+        "Varchar",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Bool",
+        "Numeric",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e572db69c9d37b8dbbb3d456dd66bc61a92e57146197ef6f3f4867ac35e613dc"
+}

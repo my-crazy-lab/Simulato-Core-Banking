@@ -1,0 +1,347 @@
+# Implementation Plan
+
+## Core Banking Ledger System - Rust Implementation
+
+- [x] 1. Project Setup and Core Infrastructure
+  - [x] 1.1 Initialize Rust workspace with Cargo
+    - Create workspace Cargo.toml with member crates
+    - Configure shared dependencies: tokio, serde, uuid, chrono, rust_decimal, thiserror, anyhow
+    - Set up rustfmt.toml and clippy.toml for code quality
+    - _Requirements: 0.1, 0.2_
+  - [x] 1.2 Create shared library crate for domain types
+    - Define Currency, Money, and Decimal wrapper types
+    - Implement common error types with thiserror
+    - Add serde serialization derives
+    - _Requirements: 0.5, 7.1_
+  - [x] 1.3 Write property test for Currency validation
+    - **Property 15: Currency Code Validation**
+    - **Validates: Requirements 11.1**
+
+- [x] 2. Transaction Domain Implementation
+  - [x] 2.1 Implement Transaction and JournalEntry structs
+    - Define Transaction with id, idempotency_key, entries, status, timestamps
+    - Define JournalEntry with account_id, entry_type, amount, currency
+    - Implement EntryType enum (Debit, Credit)
+    - Implement TransactionStatus enum
+    - _Requirements: 1.1, 1.5_
+  - [x] 2.2 Implement double-entry balance validation
+    - Add validate_balance() method to Transaction
+    - Return ValidationError::UnbalancedTransaction on mismatch
+    - Calculate debit and credit totals with zero tolerance
+    - _Requirements: 1.1, 1.2_
+  - [x] 2.3 Write property test for double-entry validation
+    - **Property 1: Double-Entry Balance Invariant**
+    - **Validates: Requirements 1.1, 1.2**
+  - [x] 2.4 Write property test for serialization round-trip
+    - **Property 11: Transaction Serialization Round-Trip**
+    - **Validates: Requirements 7.1, 7.4**
+
+- [x] 3. Account Domain Implementation
+  - [x] 3.1 Implement Account and AccountBalance structs
+    - Define Account with id, code, name, type, currency, status, balance, limits
+    - Define AccountBalance with current, available, pending, hold
+    - Define AccountLimits with per_transaction, daily, weekly, monthly limits
+    - Implement AccountType and AccountStatus enums
+    - _Requirements: 2.1, 2.3_
+  - [x] 3.2 Implement balance validation and overdraft checking
+    - Add can_debit() method to Account
+    - Check account status is Active
+    - Validate against per-transaction limits
+    - Check available balance with overdraft consideration
+    - _Requirements: 1.7, 2.8, 2.12_
+  - [x] 3.3 Write property test for overdraft protection
+    - **Property 3: Overdraft Protection**
+    - **Validates: Requirements 1.7**
+  - [x] 3.4 Write property test for balance component invariant
+    - **Property 5: Balance Component Invariant**
+    - **Validates: Requirements 2.3, 2.12**
+  - [x] 3.5 Write property test for new account zero balance
+    - **Property 4: New Account Zero Balance**
+    - **Validates: Requirements 2.1**
+
+- [x] 4. Checkpoint - Ensure all domain tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 5. Audit Domain Implementation
+  - [x] 5.1 Implement AuditEntry with hash chain
+    - Define AuditEntry with sequence, timestamp, action_type, actor, resource, changes
+    - Add previous_hash and entry_hash fields
+    - Implement compute_hash() using SHA-256
+    - Implement verify_hash() for integrity checking
+    - _Requirements: 5.1, 5.2, 5.6_
+  - [x] 5.2 Implement Merkle tree for audit verification
+    - Define MerkleTree struct with root and leaves
+    - Implement build() to construct tree from entry hashes
+    - Implement generate_proof() for specific leaf
+    - Define MerkleProof with verify() method
+    - _Requirements: 5.4, 5.11_
+  - [x] 5.3 Write property test for hash chain integrity
+    - **Property 8: Audit Hash Chain Integrity**
+    - **Validates: Requirements 5.2, 5.3**
+  - [x] 5.4 Write property test for Merkle proof verification
+    - **Property 9: Merkle Proof Verification**
+    - **Validates: Requirements 5.4**
+
+- [x] 6. Lock Domain Implementation
+  - [x] 6.1 Implement DistributedLock types
+    - Define DistributedLock with resource_id, lock_token, holder_id, expires_at
+    - Define LockType enum (Exclusive, Shared)
+    - Define LockRequest and LockResult structs
+    - Implement LockError types
+    - _Requirements: 8.1, 8.11_
+  - [x] 6.2 Implement lock ordering for deadlock prevention
+    - Add consistent ordering function for multiple resources
+    - Sort resources lexicographically before acquisition
+    - _Requirements: 8.5, 8.8_
+  - [x] 6.3 Write property test for lock ordering consistency
+    - **Property 12: Lock Ordering Consistency**
+    - **Validates: Requirements 8.5**
+
+- [x] 7. Reconciliation Domain Implementation
+  - [x] 7.1 Implement ReconciliationBatch and Discrepancy types
+    - Define ReconciliationBatch with id, type, status, summary
+    - Define ReconciliationSummary with totals and match rate
+    - Define Discrepancy with type, severity, amount_difference
+    - Implement DiscrepancyType and DiscrepancySeverity enums
+    - _Requirements: 6.1, 6.2, 6.3_
+
+- [x] 8. Checkpoint - Ensure all domain tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 9. Database Layer Implementation
+  - [x] 9.1 Set up SQLx with PostgreSQL
+    - Configure SQLx with compile-time query checking
+    - Create database connection pool with deadpool-postgres
+    - Set up migrations directory structure
+    - _Requirements: 0.3_
+  - [x] 9.2 Create database migrations
+    - Create accounts table with optimistic locking (version column)
+    - Create transactions table (immutable)
+    - Create journal_entries table with foreign keys
+    - Create audit_log table with hash chain columns
+    - Create idempotency_keys table with TTL
+    - Create reconciliation tables
+    - Add indexes for common queries
+    - _Requirements: 1.3, 3.1, 5.1_
+  - [x] 9.3 Implement Account repository
+    - Implement create_account with unique ID generation
+    - Implement get_account_by_id with version
+    - Implement update_balance with optimistic locking
+    - Implement batch account creation
+    - _Requirements: 2.1, 2.11, 3.3_
+  - [x] 9.4 Write property test for optimistic lock conflict detection
+    - **Property 6: Optimistic Lock Conflict Detection**
+    - **Validates: Requirements 3.3**
+  - [x] 9.5 Implement Transaction repository
+    - Implement create_transaction with journal entries
+    - Implement get_transaction_by_id
+    - Implement get_by_idempotency_key
+    - Use database transaction for atomicity
+    - _Requirements: 1.3, 1.5, 4.1_
+  - [x] 9.6 Implement Audit repository
+    - Implement append_audit_entry with hash chain
+    - Implement get_audit_entries with pagination
+    - Implement verify_chain_integrity
+    - _Requirements: 5.1, 5.2, 5.3_
+
+- [x] 10. Checkpoint - Ensure database tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 11. Redis Integration for Locking and Idempotency
+  - [x] 11.1 Set up Redis client with connection pooling
+    - Configure redis-rs with async support
+    - Implement connection pool with bb8
+    - Add health check for Redis connectivity
+    - _Requirements: 0.2_
+  - [x] 11.2 Implement distributed lock service
+    - Implement acquire_lock with SET NX EX
+    - Implement release_lock with Lua script for token verification
+    - Implement extend_lock for TTL renewal
+    - Add lock queue with BRPOPLPUSH
+    - _Requirements: 8.1, 8.2, 8.6, 8.7_
+  - [x] 11.3 Implement idempotency key storage
+    - Implement register_idempotency_key with TTL
+    - Implement check_idempotency_key
+    - Implement mark_completed with result hash
+    - Implement mark_failed for retry allowance
+    - _Requirements: 4.1, 4.2, 4.4, 4.5_
+  - [x] 11.4 Write property test for idempotency guarantee
+    - **Property 7: Idempotency Guarantee**
+    - **Validates: Requirements 4.1, 4.2**
+
+- [-] 12. Ledger Service Implementation
+  - [x] 12.1 Implement LedgerService trait and struct
+    - Define async trait with create_transaction, get_transaction, reverse_transaction
+    - Inject dependencies: AccountRepo, TransactionRepo, LockService, AuditService
+    - Configure with tracing instrumentation
+    - _Requirements: 0.2, 0.9_
+  - [x] 12.2 Implement create_transaction flow
+    - Check idempotency key first
+    - Acquire locks for all affected accounts
+    - Validate all accounts exist and are active
+    - Validate transaction balance
+    - Check account limits and balances
+    - Execute database transaction
+    - Create audit entry
+    - Release locks
+    - _Requirements: 1.1, 1.3, 1.6, 1.7, 4.1_
+  - [x] 12.3 Write property test for atomic balance updates
+    - **Property 2: Atomic Balance Update Consistency**
+    - **Validates: Requirements 1.3**
+  - [x] 12.4 Implement reverse_transaction flow
+    - Validate original transaction exists and is committed
+    - Check not already reversed
+    - Create offsetting entries
+    - Link reversal to original
+    - _Requirements: 10.1, 10.2, 10.7_
+  - [x] 12.5 Write property test for reversal offset balance
+    - **Property 13: Reversal Offset Balance**
+    - **Validates: Requirements 10.1**
+  - [x] 12.6 Write property test for partial reversal bounds
+    - **Property 14: Partial Reversal Bounds**
+    - **Validates: Requirements 10.3**
+
+- [x] 13. Account Service Implementation
+  - [x] 13.1 Implement AccountService trait and struct
+    - Define async trait with create_account, get_account, update_account, deactivate_account
+    - Implement account hierarchy management
+    - Add balance query with all components
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [x] 13.2 Implement account statement generation
+    - Query journal entries for account
+    - Calculate running balance
+    - Support pagination
+    - _Requirements: 2.10_
+
+- [-] 14. Audit Service Implementation
+  - [x] 14.1 Implement AuditService trait and struct
+    - Define async trait with create_entry, verify_integrity, get_entries, get_merkle_proof
+    - Maintain hash chain state
+    - Build Merkle tree periodically
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [x] 14.2 Implement tamper detection
+    - Verify hash chain on startup
+    - Alert on integrity failure
+    - Identify corrupted segment
+    - _Requirements: 5.3, 5.5_
+
+- [-] 15. Reconciliation Service Implementation
+  - [x] 15.1 Implement ReconciliationService trait and struct
+    - Define async trait with run_batch, get_discrepancies, resolve_discrepancy
+    - Implement trial balance check
+    - Implement subledger reconciliation
+    - _Requirements: 6.1, 6.10, 6.11_
+  - [x] 15.2 Write property test for trial balance equilibrium
+    - **Property 10: Trial Balance Equilibrium**
+    - **Validates: Requirements 6.10**
+
+- [x] 16. Checkpoint - Ensure all service tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [-] 17. gRPC API Implementation
+  - [x] 17.1 Define Protocol Buffer schemas
+    - Define transaction.proto with Transaction, JournalEntry messages
+    - Define account.proto with Account, Balance messages
+    - Define audit.proto with AuditEntry, MerkleProof messages
+    - Define service RPCs for each domain
+    - _Requirements: 0.4, 7.8_
+  - [x] 17.2 Implement Tonic gRPC servers
+    - Implement LedgerServiceServer
+    - Implement AccountServiceServer
+    - Implement AuditServiceServer
+    - Add request validation and error mapping
+    - _Requirements: 0.4_
+
+- [-] 18. REST API Implementation
+  - [x] 18.1 Set up Axum HTTP server
+    - Configure Axum with Tower middleware
+    - Add request tracing middleware
+    - Add error handling middleware
+    - Configure CORS
+    - _Requirements: 0.6, 12.2_
+  - [x] 18.2 Implement transaction endpoints
+    - POST /api/v1/transactions - create transaction
+    - GET /api/v1/transactions/{id} - get transaction
+    - POST /api/v1/transactions/{id}/reverse - reverse transaction
+    - Add idempotency key header handling
+    - _Requirements: 1.1, 4.1, 10.1_
+  - [x] 18.3 Implement account endpoints
+    - POST /api/v1/accounts - create account
+    - GET /api/v1/accounts/{id} - get account with balance
+    - GET /api/v1/accounts/{id}/statement - get statement
+    - PATCH /api/v1/accounts/{id} - update account
+    - _Requirements: 2.1, 2.3, 2.10_
+  - [x] 18.4 Implement audit endpoints
+    - GET /api/v1/audit - list audit entries
+    - GET /api/v1/audit/{id}/proof - get Merkle proof
+    - POST /api/v1/audit/verify - verify integrity
+    - _Requirements: 5.3, 5.4_
+  - [x] 18.5 Implement reconciliation endpoints
+    - POST /api/v1/reconciliation/trial-balance - run trial balance
+    - GET /api/v1/reconciliation/discrepancies - list discrepancies
+    - _Requirements: 6.1, 6.10_
+
+- [x] 19. Observability Implementation
+  - [x] 19.1 Set up tracing with OpenTelemetry
+    - Configure tracing-subscriber with JSON formatting
+    - Add OpenTelemetry exporter for Jaeger
+    - Instrument all async functions with #[instrument]
+    - _Requirements: 0.9, 12.2, 12.8_
+  - [x] 19.2 Implement Prometheus metrics
+    - Add metrics for transaction throughput
+    - Add metrics for latency percentiles
+    - Add metrics for error rates
+    - Add metrics for reconciliation discrepancies
+    - Expose /metrics endpoint
+    - _Requirements: 12.1, 12.11_
+  - [x] 19.3 Implement health check endpoint
+    - Check PostgreSQL connectivity
+    - Check Redis connectivity
+    - Check Kafka connectivity
+    - Return detailed status
+    - _Requirements: 12.5_
+
+- [x] 20. Kafka Integration
+  - [x] 20.1 Set up Kafka producer
+    - Configure rdkafka with async support
+    - Implement event publishing for transactions
+    - Implement event publishing for audit entries
+    - Add delivery confirmation handling
+    - _Requirements: 5.1_
+  - [x] 20.2 Define event schemas
+    - Define TransactionCreated event
+    - Define TransactionReversed event
+    - Define AuditEntryCreated event
+    - Use Avro or JSON schema
+    - _Requirements: 7.1_
+
+- [x] 21. Configuration and Environment
+  - [x] 21.1 Implement configuration loading
+    - Use config crate for hierarchical config
+    - Support environment variable overrides
+    - Validate configuration on startup
+    - _Requirements: 0.8_
+  - [x] 21.2 Create Docker configuration
+    - Create Dockerfile for each service
+    - Create docker-compose.yml for local development
+    - Include PostgreSQL, Redis, Kafka containers
+    - _Requirements: Infrastructure_
+
+- [x] 22. Final Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 23. Integration Tests
+  - [x] 23.1 Write end-to-end transaction flow tests
+    - Test complete transaction creation flow
+    - Test idempotency handling
+    - Test concurrent transaction processing
+    - _Requirements: 1.1, 4.1, 3.3_
+  - [x] 23.2 Write audit trail verification tests
+    - Test hash chain integrity after multiple entries
+    - Test Merkle proof generation and verification
+    - Test tamper detection
+    - _Requirements: 5.2, 5.3, 5.4_
+  - [x] 23.3 Write reconciliation tests
+    - Test trial balance calculation
+    - Test discrepancy detection
+    - _Requirements: 6.10_

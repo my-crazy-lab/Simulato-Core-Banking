@@ -1,0 +1,47 @@
+[package]
+name = "grpc-api"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+# Workspace dependencies
+domain = { path = "../domain" }
+ledger-service = { path = "../ledger-service" }
+account-service = { path = "../account-service" }
+audit-service = { path = "../audit-service" }
+
+# gRPC
+tonic.workspace = true
+prost.workspace = true
+prost-types = "0.12"
+
+# Async runtime
+tokio.workspace = true
+async-trait = "0.1"
+
+# Data types
+uuid.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+
+# Error handling
+thiserror.workspace = true
+anyhow.workspace = true
+
+# Observability
+tracing.workspace = true
+
+# Hashing
+md5 = "0.7"
+
+[build-dependencies]
+tonic-build = "0.11"
+
+[dev-dependencies]
+tokio-test.workspace = true
